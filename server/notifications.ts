@@ -43,9 +43,9 @@ async function sendGmailNotification(
     });
 
     const lines = [
-      `Nuevo comentario recibido en Comentarios de Pixel Art`,
+      `Nuevo comentario recibido en Comentarios de HOLLOW DARKNESS`,
       ``,
-      `Jugador: ${item.name}`,
+      `Correo: ${item.name}`,
       `Fecha: ${new Date(item.createdAt).toLocaleString('es-ES')}`,
       ``,
       `Comentario:`,
@@ -72,9 +72,9 @@ async function sendGmailNotification(
     }
 
     await transporter.sendMail({
-      from: `"Comentarios de Pixel Art" <${resolved.gmailUser}>`,
+      from: `"Comentarios de HOLLOW DARKNESS" <${resolved.gmailUser}>`,
       to: resolved.adminEmail,
-      subject: `[Comentarios de Pixel Art] Nuevo mensaje de ${item.name}`,
+      subject: `[Comentarios de HOLLOW DARKNESS] Nuevo mensaje de ${item.name}`,
       text: lines.join('\n'),
       attachments,
     });
@@ -185,7 +185,7 @@ async function sendTelegramNotification(
       attemptedAt,
     };
   }
-  const caption = `Comentarios de Pixel Art\nDe: ${item.name}\n\n${item.comment}`;
+  const caption = `Comentarios de HOLLOW DARKNESS\nCorreo: ${item.name}\n\n${item.comment}`;
 
   try {
     if (item.media) {

@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   MAX_COMMENT_LENGTH,
+  MAX_EMAIL_LENGTH,
   MAX_IMAGE_BYTES,
-  MAX_NAME_LENGTH,
   MAX_VIDEO_BYTES,
   buildMailtoUrl,
   buildTelegramShareUrl,
@@ -13,30 +13,38 @@ import {
   validateMediaFile,
 } from './feedbackValidation';
 
-test('validateFeedbackFields rejects empty or whitespace-only name and comment', () => {
-  const res = validateFeedbackFields({ name: '   ', comment: '' });
-  assert.equal(res.valid, false);
-  assert.ok(res.errors.name);
-  assert.ok(res.errors.comment);
+test('validateFeedbackFields rejects empty, invalid, or whitespace-only email and comment', () => {
+  const emptyRes = validateFeedbackFields({ email: '   ', comment: '' });
+  assert.equal(emptyRes.valid, false);
+  assert.ok(emptyRes.errors.email);
+  assert.ok(emptyRes.errors.comment);
+
+  const invalidEmailRes = validateFeedbackFields({
+    email: 'no-es-un-correo',
+    comment: 'Error en nivel 1',
+  });
+  assert.equal(invalidEmailRes.valid, false);
+  assert.ok(invalidEmailRes.errors.email);
+  assert.equal(invalidEmailRes.errors.comment, undefined);
 });
 
 test('validateFeedbackFields rejects overly long inputs', () => {
   const res = validateFeedbackFields({
-    name: 'a'.repeat(MAX_NAME_LENGTH + 1),
+    email: `${'a'.repeat(MAX_EMAIL_LENGTH)}@example.com`,
     comment: 'b'.repeat(MAX_COMMENT_LENGTH + 1),
   });
   assert.equal(res.valid, false);
-  assert.ok(res.errors.name);
+  assert.ok(res.errors.email);
   assert.ok(res.errors.comment);
 });
 
-test('validateFeedbackFields accepts valid trimmed inputs', () => {
+test('validateFeedbackFields accepts valid trimmed email and comment', () => {
   const res = validateFeedbackFields({
-    name: '  Alex Rivera  ',
+    email: '  alex@ejemplo.com  ',
     comment: '  La animación de salto falla cerca de las escaleras.  ',
   });
   assert.equal(res.valid, true);
-  assert.equal(res.trimmedName, 'Alex Rivera');
+  assert.equal(res.trimmedEmail, 'alex@ejemplo.com');
   assert.equal(res.trimmedComment, 'La animación de salto falla cerca de las escaleras.');
   assert.deepEqual(res.errors, {});
 });

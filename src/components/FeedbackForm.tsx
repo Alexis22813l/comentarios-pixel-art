@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { Image as ImageIcon, Film, Upload, X, AlertCircle } from 'lucide-react';
 import {
   MAX_COMMENT_LENGTH,
-  MAX_NAME_LENGTH,
+  MAX_EMAIL_LENGTH,
   MAX_VIDEO_DURATION_SECONDS,
   formatFileSize,
   resolveEffectiveMimeType,
@@ -10,7 +10,7 @@ import {
   validateMediaFile,
 } from '../utils/feedbackValidation';
 
-const HERO_BANNER_SRC = '/src/assets/images/pixel_art_banner_1796933717747.jpg';
+const HERO_BANNER_SRC = '/assets/aistudio/IMG-20261116-WA0031_cf269cc3.jpg';
 
 interface AttachedMedia {
   file: File;
@@ -68,10 +68,10 @@ function readVideoDuration(file: File): Promise<number> {
 }
 
 export function FeedbackForm({ onSubmitted }: FeedbackFormProps) {
-  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [comment, setComment] = useState('');
   const [attachment, setAttachment] = useState<AttachedMedia | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<{ name?: string; comment?: string }>({});
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; comment?: string }>({});
   const [mediaError, setMediaError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -79,7 +79,7 @@ export function FeedbackForm({ onSubmitted }: FeedbackFormProps) {
   const [bannerFailed, setBannerFailed] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const nameInputRef = useRef<HTMLInputElement | null>(null);
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
   const commentInputRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
@@ -159,12 +159,12 @@ export function FeedbackForm({ onSubmitted }: FeedbackFormProps) {
     event.preventDefault();
     setSubmitError(null);
 
-    const validation = validateFeedbackFields({ name, comment });
+    const validation = validateFeedbackFields({ email, comment });
     setFieldErrors(validation.errors);
 
     if (!validation.valid) {
-      if (validation.errors.name) {
-        nameInputRef.current?.focus();
+      if (validation.errors.email) {
+        emailInputRef.current?.focus();
       } else if (validation.errors.comment) {
         commentInputRef.current?.focus();
       }
@@ -178,7 +178,7 @@ export function FeedbackForm({ onSubmitted }: FeedbackFormProps) {
     setIsSubmitting(true);
     try {
       const formData = new FormData();
-      formData.append('name', validation.trimmedName);
+      formData.append('email', validation.trimmedEmail);
       formData.append('comment', validation.trimmedComment);
 
       if (attachment) {
@@ -195,7 +195,7 @@ export function FeedbackForm({ onSubmitted }: FeedbackFormProps) {
 
       const data = (await response.json().catch(() => ({}))) as {
         error?: string;
-        errors?: { name?: string; comment?: string };
+        errors?: { email?: string; comment?: string };
       };
 
       if (!response.ok) {
@@ -208,7 +208,7 @@ export function FeedbackForm({ onSubmitted }: FeedbackFormProps) {
         return;
       }
 
-      setName('');
+      setEmail('');
       setComment('');
       setFieldErrors({});
       clearAttachment();
@@ -226,19 +226,19 @@ export function FeedbackForm({ onSubmitted }: FeedbackFormProps) {
     <div className="mx-auto w-full max-w-2xl">
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="p-4 pb-0 sm:p-6 sm:pb-0">
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-[#0d1014]">
             {!bannerFailed ? (
               <img
                 src={HERO_BANNER_SRC}
-                alt="Paisaje en pixel art de 16 bits con un castillo y bosque de pinos"
+                alt="Arte principal del juego Hollow Darkness"
                 referrerPolicy="no-referrer"
                 onError={() => setBannerFailed(true)}
-                className="h-32 w-full object-cover object-center sm:h-44"
+                className="mx-auto max-h-64 w-full object-contain sm:max-h-80"
               />
             ) : (
-              <div className="flex h-32 w-full items-center justify-center bg-gradient-to-br from-slate-800 via-slate-700 to-blue-900 sm:h-44">
+              <div className="flex h-36 w-full items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 sm:h-48">
                 <span className="font-mono text-xs tracking-wider text-slate-200">
-                  ESTUDIO PIXEL ART
+                  HOLLOW DARKNESS
                 </span>
               </div>
             )}
@@ -247,58 +247,59 @@ export function FeedbackForm({ onSubmitted }: FeedbackFormProps) {
 
         <div className="px-6 pb-8 pt-6 sm:px-8 sm:pb-9 sm:pt-7">
           <header className="mb-7 space-y-1.5">
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl [text-wrap:balance]">
-              Comentarios de Pixel Art
+            <h1 className="text-[12pt] font-bold tracking-wide text-slate-900 [text-wrap:balance]">
+              Comentarios de HOLLOW DARKNESS
             </h1>
-            <p className="text-base text-slate-600">
+            <p className="text-[12pt] text-slate-600">
               Ayúdanos a mejorar el juego.
             </p>
           </header>
 
           <form onSubmit={handleSubmit} noValidate className="space-y-6">
-            {/* Campo 1: Nombre obligatorio */}
+            {/* Campo 1: Correo electrónico obligatorio */}
             <div className="space-y-2">
               <div className="flex items-baseline justify-between gap-2">
                 <label
-                  htmlFor="feedback-name"
-                  className="block text-sm font-semibold text-slate-900"
+                  htmlFor="feedback-email"
+                  className="block text-[12pt] font-semibold text-slate-900"
                 >
-                  Tu nombre <span className="text-rose-600" aria-hidden="true">*</span>
+                  Tu correo electrónico <span className="text-rose-600" aria-hidden="true">*</span>
                 </label>
                 <span className="text-xs text-slate-500">Obligatorio</span>
               </div>
               <input
-                ref={nameInputRef}
-                id="feedback-name"
-                name="name"
-                type="text"
+                ref={emailInputRef}
+                id="feedback-email"
+                name="email"
+                type="email"
+                inputMode="email"
                 required
-                maxLength={MAX_NAME_LENGTH}
-                autoComplete="name"
-                placeholder="Ingresa tu nombre o apodo de jugador"
-                value={name}
+                maxLength={MAX_EMAIL_LENGTH}
+                autoComplete="email"
+                placeholder="tu-correo@ejemplo.com"
+                value={email}
                 onChange={(event) => {
-                  setName(event.target.value);
-                  if (fieldErrors.name) {
-                    setFieldErrors((prev) => ({ ...prev, name: undefined }));
+                  setEmail(event.target.value);
+                  if (fieldErrors.email) {
+                    setFieldErrors((prev) => ({ ...prev, email: undefined }));
                   }
                 }}
-                aria-invalid={Boolean(fieldErrors.name)}
-                aria-describedby={fieldErrors.name ? 'feedback-name-error' : undefined}
-                className={`block min-h-[44px] w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#1D4ED8] ${
-                  fieldErrors.name
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? 'feedback-email-error' : undefined}
+                className={`block min-h-[44px] w-full rounded-lg border px-3.5 py-2.5 text-[12pt] text-slate-900 placeholder:text-slate-400 transition-colors focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#1D4ED8] ${
+                  fieldErrors.email
                     ? 'border-rose-500 bg-rose-50/40'
                     : 'border-slate-300 bg-white hover:border-slate-400'
                 }`}
               />
-              {fieldErrors.name && (
+              {fieldErrors.email && (
                 <p
-                  id="feedback-name-error"
+                  id="feedback-email-error"
                   role="alert"
                   className="flex items-center gap-1.5 text-xs font-medium text-rose-600"
                 >
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{fieldErrors.name}</span>
+                  <span>{fieldErrors.email}</span>
                 </p>
               )}
             </div>
@@ -308,7 +309,7 @@ export function FeedbackForm({ onSubmitted }: FeedbackFormProps) {
               <div className="flex items-baseline justify-between gap-2">
                 <label
                   htmlFor="feedback-comment"
-                  className="block text-sm font-semibold text-slate-900"
+                  className="block text-[12pt] font-semibold text-slate-900"
                 >
                   Tu comentario <span className="text-rose-600" aria-hidden="true">*</span>
                 </label>
@@ -333,7 +334,7 @@ export function FeedbackForm({ onSubmitted }: FeedbackFormProps) {
                 }}
                 aria-invalid={Boolean(fieldErrors.comment)}
                 aria-describedby={fieldErrors.comment ? 'feedback-comment-error' : undefined}
-                className={`block w-full resize-y rounded-lg border px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 transition-colors focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#1D4ED8] ${
+                className={`block w-full resize-y rounded-lg border px-3.5 py-2.5 text-[12pt] leading-relaxed text-slate-900 placeholder:text-slate-400 transition-colors focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#1D4ED8] ${
                   fieldErrors.comment
                     ? 'border-rose-500 bg-rose-50/40'
                     : 'border-slate-300 bg-white hover:border-slate-400'
@@ -357,7 +358,7 @@ export function FeedbackForm({ onSubmitted }: FeedbackFormProps) {
                 <label
                   id="feedback-media-label"
                   htmlFor="feedback-media"
-                  className="block text-sm font-semibold text-slate-900"
+                  className="block text-[12pt] font-semibold text-slate-900"
                 >
                   Adjuntar imagen o video de 10 segundos
                 </label>

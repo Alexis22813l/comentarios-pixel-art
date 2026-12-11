@@ -138,14 +138,14 @@ async function startServer() {
     async (req: Request, res: Response) => {
       try {
         const fieldValidation = validateFeedbackFields({
-          name: req.body?.name,
+          email: req.body?.email ?? req.body?.name,
           comment: req.body?.comment,
         });
 
         if (!fieldValidation.valid) {
           res.status(400).json({
             error:
-              fieldValidation.errors.name ||
+              fieldValidation.errors.email ||
               fieldValidation.errors.comment ||
               'Campos de comentario no válidos.',
             errors: fieldValidation.errors,
@@ -213,7 +213,7 @@ async function startServer() {
 
         const item: FeedbackItem = {
           id: crypto.randomUUID(),
-          name: fieldValidation.trimmedName,
+          name: fieldValidation.trimmedEmail,
           comment: fieldValidation.trimmedComment,
           createdAt: new Date().toISOString(),
           media: savedMedia,
@@ -360,8 +360,8 @@ async function startServer() {
   app.post('/api/admin/test-notification', requireAdmin, async (req: Request, res: Response) => {
     const sampleItem: FeedbackItem = {
       id: 'test-notification',
-      name: 'Jugador de prueba',
-      comment: 'Esta es una notificación de prueba desde Comentarios de Pixel Art.',
+      name: 'jugador@ejemplo.com',
+      comment: 'Esta es una notificación de prueba desde Comentarios de HOLLOW DARKNESS.',
       createdAt: new Date().toISOString(),
       notifications: {
         gmail: { status: 'not_configured', detail: '', attemptedAt: '' },

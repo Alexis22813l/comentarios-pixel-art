@@ -1,9 +1,12 @@
 export const MAX_NAME_LENGTH = 80;
+export const MAX_EMAIL_LENGTH = 160;
 export const MAX_COMMENT_LENGTH = 2000;
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
 export const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // 25 MB
 export const MAX_VIDEO_DURATION_SECONDS = 10;
 export const VIDEO_DURATION_TOLERANCE_SECONDS = 10.5;
+
+const EMAIL_FORMAT_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export const ALLOWED_IMAGE_MIME_TYPES = [
   'image/png',
@@ -21,28 +24,37 @@ export const ALLOWED_VIDEO_MIME_TYPES = [
 
 export interface FeedbackFieldValidationResult {
   valid: boolean;
+  trimmedEmail: string;
   trimmedName: string;
   trimmedComment: string;
   errors: {
-    name?: string;
+    email?: string;
     comment?: string;
   };
 }
 
 export function validateFeedbackFields(input: {
-  name: unknown;
+  email?: unknown;
+  name?: unknown;
   comment: unknown;
 }): FeedbackFieldValidationResult {
-  const rawName = typeof input.name === 'string' ? input.name : '';
+  const rawEmail =
+    typeof input.email === 'string'
+      ? input.email
+      : typeof input.name === 'string'
+        ? input.name
+        : '';
   const rawComment = typeof input.comment === 'string' ? input.comment : '';
-  const trimmedName = rawName.trim();
+  const trimmedEmail = rawEmail.trim();
   const trimmedComment = rawComment.trim();
-  const errors: { name?: string; comment?: string } = {};
+  const errors: { email?: string; comment?: string } = {};
 
-  if (!trimmedName) {
-    errors.name = 'Por favor, ingresa tu nombre.';
-  } else if (trimmedName.length > MAX_NAME_LENGTH) {
-    errors.name = `El nombre debe tener ${MAX_NAME_LENGTH} caracteres o menos.`;
+  if (!trimmedEmail) {
+    errors.email = 'Por favor, ingresa tu correo electrónico.';
+  } else if (trimmedEmail.length > MAX_EMAIL_LENGTH) {
+    errors.email = `El correo electrónico debe tener ${MAX_EMAIL_LENGTH} caracteres o menos.`;
+  } else if (!EMAIL_FORMAT_RE.test(trimmedEmail)) {
+    errors.email = 'Por favor, ingresa un correo electrónico válido (ej. jugador@correo.com).';
   }
 
   if (!trimmedComment) {
@@ -53,7 +65,8 @@ export function validateFeedbackFields(input: {
 
   return {
     valid: Object.keys(errors).length === 0,
-    trimmedName,
+    trimmedEmail,
+    trimmedName: trimmedEmail,
     trimmedComment,
     errors,
   };
@@ -155,7 +168,7 @@ export function buildTelegramShareUrl(submission: {
   mediaUrl?: string;
 }): string {
   const lines = [
-    `Comentarios de Pixel Art de ${submission.name}`,
+    `Comentarios de HOLLOW DARKNESS (${submission.name})`,
     '',
     submission.comment,
   ];
@@ -172,9 +185,9 @@ export function buildMailtoUrl(
   submission: { name: string; comment: string },
 ): string {
   const safeEmail = adminEmail.trim();
-  const subject = encodeURIComponent(`Comentarios de Pixel Art de ${submission.name}`);
+  const subject = encodeURIComponent(`Comentarios de HOLLOW DARKNESS de ${submission.name}`);
   const body = encodeURIComponent(
-    `Jugador: ${submission.name}\n\nComentario:\n${submission.comment}`,
+    `Correo: ${submission.name}\n\nComentario:\n${submission.comment}`,
   );
   return `mailto:${encodeURIComponent(safeEmail)}?subject=${subject}&body=${body}`;
 }

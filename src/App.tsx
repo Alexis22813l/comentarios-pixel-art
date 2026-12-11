@@ -45,7 +45,7 @@ export default function App() {
 
       <footer className="px-4 py-6 text-center">
         <div className="mx-auto flex max-w-2xl items-center justify-center gap-4 text-xs text-slate-500">
-          <span>Comentarios de Pixel Art</span>
+          <span>Comentarios de HOLLOW DARKNESS</span>
           <span aria-hidden="true">·</span>
           <button
             type="button"
