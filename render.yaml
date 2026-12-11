@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: pixel-art-feedback
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: ADMIN_PASSCODE
+        sync: false
+      - key: ADMIN_EMAIL
+        value: baironcastellanis12@gmail.com
