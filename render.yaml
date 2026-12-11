@@ -3,7 +3,7 @@ services:
     name: pixel-art-feedback
     runtime: node
     plan: free
-    buildCommand: npm install --include=dev && npm run build
+    buildCommand: buildCommand: npm install --include=dev --legacy-peer-deps && npm run build
     startCommand: npm start
     envVars:
       - key: NODE_ENV
